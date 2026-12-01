@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceLabs GL smoke test</title>
+<meta name="description" content="Development harness for the shared WebGL stage: hero corridor, two lit panels, heritage framing and an ambient region.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon2/favicon-96x96.png">
+<link rel="icon" href="favicon2/favicon.ico">
+<style>
+  :root { --void:#050507; --ink:#0B0B10; --panel:#12121A; --line:rgba(255,255,255,.08); --text:#F4F4F7; --muted:#A0A0AE; --dim:#5F5F6E; --accent:#D412A1; }
+  html { background: var(--void); overflow-x: clip; }
+  body { margin: 0; background: transparent; color: var(--text); font: 17px/1.6 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+  main { position: relative; z-index: 1; }
+  .mono { font: 500 12px/1.4 "JetBrains Mono", ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .hero { height: 300svh; position: relative; }
+  @media (max-width: 767px) { .hero { height: 220svh; } }
+  .hero__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .hero__stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(5,5,7,.35) 100%); }
+  .hero__fade { position: absolute; left: 0; right: 0; bottom: 0; height: 60vh; background: linear-gradient(to bottom, rgba(5,5,7,0), var(--void)); pointer-events: none; }
+  .beat { position: absolute; left: 5vw; top: 22vh; max-width: 42ch; }
+  .beat h1 { font: 500 clamp(3rem, 1rem + 8vw, 8.75rem)/.95 "Inter Tight", Inter, sans-serif; letter-spacing: -.035em; margin: .3em 0; opacity: .92; }
+  .beat p { color: var(--muted); max-width: 52ch; }
+  .readout { position: absolute; right: 5vw; bottom: 6vh; }
+  .readout b { font-weight: 500; color: var(--accent); margin-right: .8em; }
+  .chapter { padding: 128px 5vw; min-height: 100svh; box-sizing: border-box; }
+  .is-solid { background: var(--ink); }
+  .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; max-width: 1040px; }
+  @media (max-width: 767px) { .panels { grid-template-columns: 1fr; } }
+  .panel { position: relative; display: block; aspect-ratio: 4 / 5; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: transparent; text-decoration: none; color: inherit; contain: layout paint; }
+  @media (max-width: 767px) { .panel { aspect-ratio: 16 / 10; } }
+  .panel__text { position: absolute; inset: auto 0 0 0; padding: 24px; background: linear-gradient(to top, var(--panel), rgba(18,18,26,0)); }
+  .panel__text h3 { margin: 4px 0 2px; font: 600 2rem/1 "Inter Tight", Inter, sans-serif; letter-spacing: -.03em; }
+  .panel__text p { margin: 8px 0 0; color: var(--muted); font-size: .9375rem; }
+  .statement { max-width: 20ch; font: 600 clamp(2.25rem, 1rem + 5vw, 5.25rem)/1 "Inter Tight", Inter, sans-serif; letter-spacing: -.03em; margin: 0; }
+  .title { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; min-height: 100svh; padding: 96px 5vw; box-sizing: border-box; }
+  @media (max-width: 1023px) { .title { grid-template-columns: 1fr; } }
+  .title__object { position: sticky; top: 72px; height: calc(100svh - 72px); min-height: 56svh; border-left: 1px solid var(--line); background: transparent; }
+  @media (max-width: 1023px) { .title__object { position: relative; top: auto; height: 56svh; order: -1; border-left: 0; border-bottom: 1px solid var(--line); } }
+  footer { padding: 96px 5vw 140px; border-top: 1px solid var(--line); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .skip { position: absolute; left: 8px; top: 8px; z-index: 200; background: var(--ink); color: var(--text); padding: 8px 12px; transform: translateY(-200%); }
+  .skip:focus { transform: none; }
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.8.3/dist/es-module-shims.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-page="gl-test">
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+<main id="main">
+  <section id="hero" class="hero" aria-label="First light corridor">
+    <div class="hero__stage">
+      <div class="beat">
+        <p class="mono">00 / 07 — First light</p>
+        <h1>Trajectories, optimised.</h1>
+        <p>SpaceLabs builds the simulation, trajectory-optimisation and flight-software tools that take aerospace and defence missions from concept to orbit.</p>
+      </div>
+      <p class="readout mono"><b>SIM</b><span id="readout">ALT 0000 km · INC 52.0° · TRACK 000</span></p>
+    </div>
+    <div class="hero__fade"></div>
+  </section>
+
+  <section id="products" class="chapter" aria-labelledby="products-h">
+    <p class="mono">02 / 07 — Products</p>
+    <h2 id="products-h" class="statement">Two instruments. One flight stack.</h2>
+    <div class="panels" style="margin-top:48px">
+      <a class="panel" href="astra.html" data-region="panel-astra" data-code="PRODUCT 01 — ASTRA">
+        <div class="panel__text"><p class="mono">Product 01</p><h3>ASTRA</h3><p class="mono">Aerospace trajectory optimizer</p><p>Optimizing trajectories with a spectrum of advanced mathematical optimizers for maximum mission efficiency.</p></div>
+      </a>
+      <a class="panel" href="saras6.html" data-region="panel-saras" data-code="PRODUCT 02 — SARAS">
+        <div class="panel__text"><p class="mono">Product 02</p><h3>SARAS</h3><p class="mono">Aerospace simulator · 6 DOF</p><p>High granularity vehicle simulation technology allowing for precise 6-Degrees-of-Freedom analysis.</p></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="heritage" class="chapter" aria-labelledby="heritage-h">
+    <p class="mono">04 / 07 — Leadership</p>
+    <h2 id="heritage-h" class="statement">Thirty-five years of ISRO R&amp;D, now building for industry.</h2>
+  </section>
+
+  <section class="chapter is-solid" aria-label="Solid section">
+    <p class="mono">Solid chapter (.is-solid) — the canvas must not show through here.</p>
+  </section>
+
+  <header class="title" aria-label="Ambient title block">
+    <div>
+      <p class="mono">Company — 01 / 06</p>
+      <h2 class="statement">Built by people who have flown missions.</h2>
+    </div>
+    <div class="title__object" data-region="emblem"><p class="mono" style="position:absolute;left:16px;top:16px">ambient region</p></div>
+  </header>
+</main>
+<footer class="is-solid"><p class="mono">Footer (.is-solid) · <span id="dbg"></span></p></footer>
+
+<script type="module">
+  import { createStage } from './assets/js/gl.js';
+  import { mountIndex, mountAmbient } from './assets/js/scenes/index.js';
+  const qs = new URLSearchParams(location.search);
+  // headless Chrome reports SwiftShader (blocklisted -> LOW). Force HIGH on fine-pointer desktops so the full pipeline is exercised; mobile detects naturally (LOW, 1024 textures).
+  const tier = qs.get('tier') || (matchMedia('(pointer: fine)').matches && innerWidth >= 1024 ? 'HIGH' : undefined);
+  const stage = createStage({ tier, debug: true });
+  const dbg = document.getElementById('dbg');
+  stage.on('tier', d => { dbg.textContent = `tier ${d.tier} dpr ${d.dpr ?? ''}`; });
+  const index = mountIndex(stage, {
+    heroEl: document.getElementById('hero'),
+    productEls: [...document.querySelectorAll('[data-region^="panel-"]')],
+    heritageEl: document.getElementById('heritage'),
+    readoutEl: document.getElementById('readout'),
+  });
+  const ambient = mountAmbient(stage, document.querySelector('[data-region="emblem"]'), { exposure: 0.55 });
+  window.__sl = { stage, index, ambient };
+</script>
+</body>
+</html>

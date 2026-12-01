@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spacelabs — Aerospace Mission Software</title>
+<meta name="description" content="Spacelabs Analytics & Dynamics: trajectory optimization, 6-DOF simulation, NGC and flight software for space and defence missions. Makers of ASTRA and SARAS.">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;500;600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident engineering house — precise, quiet, ISRO-grade heritage, no hype.
+   IDEA: the page behaves like a mission-analysis plot: an optimizer converging on the best ascent.
+   PICTURE: Earth's limb at night with candidate trajectories collapsing onto one optimal path to orbit.
+   COLOUR and TYPE: deep orbit-blue night ground, white ink, Spacelabs magenta from the logo, steel-blue support; Sora + IBM Plex.
+   LAYOUT: full-bleed hero plot, then product bands, the people, the lab, contact — whole site, nav to footer. */
+:root{color-scheme:dark;--bg:#070b17;--bg2:#0c1326;--line:#1d2742;--ink:#eef1f8;--mute:#9aa5c0;--mag:#d61ba0;--steel:#6fa8ff;--card:#0f172d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.4vw,68px);font-weight:500;letter-spacing:-.02em}
+h2{font-size:clamp(30px,3.6vw,46px);letter-spacing:-.015em}
+h3{font-size:20px;font-weight:500}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(56px,8vw,112px) max(5vw,16px)}
+.lede{font-size:18px;color:var(--mute);max-width:62ch}
+.kick{color:var(--mag);font-weight:500;font-size:15px;margin-bottom:14px}
+.mono{font-family:"IBM Plex Mono",monospace}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(7,11,23,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center}.logo img{height:38px;width:auto;display:block}@media(max-width:600px){.logo img{height:30px}}
+.flogo{height:44px;width:auto;display:block}
+.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.links a{text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-size:15px}
+.links a:hover{color:var(--ink);background:var(--card)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--mag);background:var(--mag);color:#fff;font:500 15px "IBM Plex Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;border-color:#3a4666;color:var(--ink)}
+.btn:hover{filter:brightness(1.1)}
+:focus-visible{outline:2px solid var(--steel);outline-offset:3px}
+@media(max-width:860px){.links{display:none}.links.open{display:flex;flex-direction:column;width:100%;order:3}.menu{display:inline-flex!important}}
+.menu{display:none;align-items:center;margin-left:auto;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;min-height:44px;padding:0 14px;font:15px "IBM Plex Sans",system-ui,sans-serif}
+/* hero */
+.hero{position:relative;min-height:min(92vh,860px);display:flex;align-items:flex-start;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;width:100%;padding:clamp(56px,9vh,110px) max(5vw,16px) 0}
+.hero h1{max-width:15ch}
+.hero .lede{margin:22px 0 30px;color:#c3cbe0}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.readout{position:absolute;right:max(5vw,16px);bottom:92px;display:grid;grid-template-columns:repeat(4,auto);gap:4px 26px;font:13px "IBM Plex Mono",ui-monospace,monospace;color:var(--mute);background:rgba(7,11,23,.6);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.readout b{display:block;color:var(--ink);font-weight:400;font-size:17px;white-space:nowrap}
+.readout small{grid-column:1/-1;font-size:13px;color:#6b7694}
+@media(max-width:700px){.readout{display:none}.hero{min-height:720px}nav .btn{display:none}}
+/* proof strip */
+.strip{background:var(--bg2);border-bottom:1px solid var(--line);padding:26px max(5vw,16px)}
+.strip .wrap{display:flex;gap:18px 40px;align-items:center;flex-wrap:wrap}
+.strip span{color:var(--mute);font-size:14px}
+.partners{display:flex;gap:10px 34px;flex-wrap:wrap;font:500 17px Sora,system-ui,sans-serif;color:#c9d1e6}
+/* grid cards */
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:44px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:12px}
+.card p{color:var(--mute);font-size:15.5px}
+.card svg{width:40px;height:40px;color:var(--mag)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:start}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+/* ASTRA explorer */
+.astra{background:linear-gradient(180deg,var(--bg) 0,var(--bg2) 100%)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0 18px}
+.tabs button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);font:15px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.fig{position:relative;min-height:340px;background:radial-gradient(120% 90% at 50% 110%,#13224a 0,#070b17 60%)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.panel .body{padding:22px 24px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr) auto;align-items:end;border-top:1px solid var(--line)}
+@media(max-width:600px){.panel .body{grid-template-columns:minmax(0,1fr)}}
+.panel .body p{color:var(--mute)}
+.nums{display:flex;gap:26px;flex-wrap:wrap}
+.nums div{font-size:13px;color:var(--mute)}
+.nums b{display:block;font:400 26px "IBM Plex Mono",ui-monospace,monospace;color:var(--ink);white-space:nowrap}
+.range{display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap}
+.range label{font-size:14px;color:var(--mute)}
+input[type=range]{flex:1;min-width:180px;accent-color:var(--mag);height:44px}
+.caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:30px;margin-top:56px}
+.caps h3{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.caps ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;color:var(--mute);font-size:15.5px}
+.caps li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--steel);margin-right:10px;vertical-align:middle}
+/* SARAS loop */
+.loop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:44px;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.loop>div{padding:28px;background:var(--card);border-right:1px solid var(--line);position:relative}
+.loop>div:last-child{border-right:0}
+.loop .tag{font:13px "IBM Plex Mono",ui-monospace,monospace;color:var(--mag)}
+.loop h3{margin:8px 0 10px}
+.loop p{color:var(--mute);font-size:15.5px}
+.loop .lvl{height:6px;border-radius:3px;background:var(--line);margin-top:18px;overflow:hidden}
+.loop .lvl i{display:block;height:100%;background:linear-gradient(90deg,var(--steel),var(--mag))}
+@media(max-width:760px){.loop{grid-template-columns:minmax(0,1fr)}.loop>div{border-right:0;border-bottom:1px solid var(--line)}}
+/* services */
+.svc{display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--line);margin-top:40px}
+.svc details{border-bottom:1px solid var(--line)}
+.svc summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:18px;padding:24px 4px;font:500 clamp(20px,2.4vw,28px) Sora,system-ui,sans-serif}
+.svc summary::-webkit-details-marker{display:none}
+.svc summary::after{content:"+";margin-left:auto;color:var(--mag);font-weight:300;font-size:30px}
+.svc details[open] summary::after{content:"–"}
+.svc details p{padding:0 4px 26px;color:var(--mute);max-width:70ch}
+/* people */
+.people{background:var(--bg2)}
+.lead{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);margin-top:44px;align-items:stretch}
+@media(max-width:860px){.lead{grid-template-columns:minmax(0,1fr)}}
+.photo{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--card);margin:0}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.ceo{display:grid;grid-template-columns:minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ceo img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.ceo div{padding:24px}
+.ceo .role{color:var(--mag);font-size:15px;margin:4px 0 12px}
+.ceo p{color:var(--mute)}
+.founders{display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.founders img{width:100%;height:100%;max-height:640px;object-fit:cover;object-position:50% 20%;display:block}
+.founders figcaption{padding:20px 24px;color:var(--mute)}
+.founders figcaption b{color:var(--ink);font:500 18px Sora,system-ui,sans-serif;display:block;margin-bottom:4px}
+.mentors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:26px}
+.mentor{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.ini{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:500 17px Sora,system-ui,sans-serif;background:linear-gradient(135deg,#20305c,#3a1a3c);color:#fff}
+.mentor h3{font-size:17px}
+.mentor .role{color:var(--steel);font-size:14px;margin:3px 0 8px}
+.mentor p{color:var(--mute);font-size:14.5px}
+.teamshot{margin-top:56px;position:relative}
+.teamshot img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+.teamshot figcaption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 24px;color:var(--mute)}
+.msgbox{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-top:44px;padding:clamp(24px,4vw,48px);background:var(--card);border:1px solid var(--line);border-radius:20px}
+.msgbox.co{grid-template-columns:minmax(0,280px) minmax(0,1fr);background:linear-gradient(135deg,#12102a,#0f172d)}
+@media(max-width:820px){.msgbox,.msgbox.co{grid-template-columns:minmax(0,1fr)}}
+.who{display:grid;gap:14px;align-content:start}
+.av{width:132px;height:132px;border-radius:50%;object-fit:cover;border:2px solid var(--mag);box-shadow:0 0 0 6px rgba(214,27,160,.12)}
+.grp{width:240px;height:auto;aspect-ratio:10/9;object-fit:cover;max-width:100%;border-radius:14px;border:1px solid #2a3558;display:block}
+.who h3{font-size:22px}
+.who .role{color:var(--mag);font-size:15px;margin-top:2px}
+.creds{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;font-size:14.5px;color:var(--mute)}
+.creds li{padding-left:16px;position:relative}
+.creds li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--steel)}
+blockquote{margin:0;display:grid;gap:14px;color:#c3cbe0;max-width:68ch}
+.big{font:400 clamp(22px,2.4vw,30px)/1.3 Sora,system-ui,sans-serif;color:var(--ink);text-wrap:balance;margin-bottom:6px}
+.mid{font:400 clamp(20px,2vw,25px)/1.35 Sora,system-ui,sans-serif;color:var(--ink);text-wrap:balance}
+.sign{margin-top:22px;font:500 18px Sora,system-ui,sans-serif}
+.sign span{display:block;font:400 14px "IBM Plex Sans",system-ui,sans-serif;color:var(--mute)}
+.mentor img{flex:none;width:72px;height:72px;border-radius:50%;object-fit:cover;border:1px solid #2a3558}
+/* news */
+.news{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:40px}
+.news a{text-decoration:none}
+.news .src{font-size:14px;color:var(--mag)}
+/* contact */
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px)}
+@media(max-width:860px){.contact{grid-template-columns:minmax(0,1fr)}}
+.info{display:grid;gap:22px;margin-top:34px}
+.info div{color:var(--mute)}
+.info b{display:block;color:var(--ink);font-weight:500;margin-bottom:2px}
+form{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,32px)}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input,textarea,select{font:16px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid #2a3558;border-radius:10px;padding:12px 14px;min-height:46px}
+textarea{min-height:130px;resize:vertical}
+.note{font-size:14px;color:var(--mute)}
+.ok{display:none;border:1px solid #2f5f45;background:#0f2a1e;color:#cfeedd;border-radius:12px;padding:14px 16px}
+footer{border-top:1px solid var(--line);padding:34px max(5vw,16px);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;gap:16px 34px;flex-wrap:wrap;align-items:center}
+/* assistant */
+.ask{position:fixed;right:18px;bottom:18px;z-index:30}
+.askbtn{min-height:52px;padding:0 20px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:500 15px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center}
+.askbtn i{width:9px;height:9px;border-radius:50%;background:var(--mag);box-shadow:0 0 0 4px rgba(214,27,160,.25)}
+.chat{display:none;position:absolute;right:0;bottom:64px;width:min(380px,calc(100vw - 36px));background:var(--bg2);border:1px solid #2a3558;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.chat.open{display:block}
+.chat header{padding:14px 18px;border-bottom:1px solid var(--line);font:500 15px Sora,system-ui,sans-serif;display:flex;justify-content:space-between;align-items:center}
+.chat header button{background:none;border:0;color:var(--mute);font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
+.log{height:300px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.msg.me{align-self:flex-end;background:#2a1430;border-color:#4b2050}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}
+.chips button{font:13px "IBM Plex Sans",system-ui,sans-serif;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);cursor:pointer;min-height:36px}
+.chat form{display:flex;gap:8px;padding:12px;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.chat input{flex:1}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Spacelabs home"><img src="img/logo.png" alt="Spacelabs — Optimize, simulate &amp; succeed" width="757" height="114"></a>
+    <button class="menu" id="menu" aria-expanded="false" aria-controls="links">Menu</button>
+    <div class="links" id="links">
+      <a href="#platform">Platform</a><a href="#astra">ASTRA</a><a href="#saras">SARAS</a><a href="#services">Services</a><a href="#people">People</a><a href="#contact">Contact</a>
+    </div>
+    <a class="btn" href="#contact">Talk to an engineer</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="kick">Spacelabs Analytics &amp; Dynamics · Thiruvananthapuram</div>
+    <h1>Every mission flies here first.</h1>
+    <p class="lede">Trajectory optimization, 6-DOF simulation and flight-proven guidance know-how for launch vehicles, satellites and defence systems — built by engineers with decades of ISRO mission experience.</p>
+    <div class="cta"><a class="btn" href="#astra">Explore ASTRA</a><a class="btn ghost" href="#saras">See SARAS test bed</a></div>
+  </div>
+  <div class="readout" role="status" aria-live="off">
+    <div>Iteration<b id="rIt">0</b></div>
+    <div>Cost J<b id="rJ">1.000</b></div>
+    <div>Altitude<b id="rAlt">0 km</b></div>
+    <div>Velocity<b id="rV">0.00 km/s</b></div>
+    <small>Illustrative ASTRA ascent optimization to a 500 km orbit</small>
+  </div>
+</header>
+
+<section class="strip" aria-label="Partners">
+  <div class="wrap">
+    <span>Working with</span>
+    <div class="partners"><span>IIT Madras</span><span>IIT Jammu</span><span>L&amp;T</span><span>MTAR</span><span>Skyroot</span><span>BSV</span><span>Cosmic-1</span></div>
+    <span style="margin-left:auto">DPIIT-recognised startup</span>
+  </div>
+</section>
+
+<section class="band" id="platform">
+  <div class="wrap">
+    <div class="kick">Platform</div>
+    <h2>From the first sketch of a vehicle to its flight software.</h2>
+    <p class="lede" style="margin-top:18px">One connected toolchain: design the configuration, optimize the trajectory, simulate at full fidelity, then close the loop with real flight software and hardware.</p>
+    <div class="grid" id="offer"></div>
+  </div>
+</section>
+
+<section class="band astra" id="astra">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <div class="kick">ASTRA · AeroSpace TRAjectory optimizer</div>
+        <h2>Find the best path to orbit — and prove it.</h2>
+        <p class="lede" style="margin-top:18px">ASTRA pairs a trajectory optimizer with a 3-DOF simulator for launch, re-entry and satellite missions. Gradient-based and global hybrid optimizers handle stage-wise steering, sequencing and mission constraints in one run.</p>
+      </div>
+      <div class="nums" style="align-self:end">
+        <div>Mission classes<b>6</b></div>
+        <div>Target orbits<b>LEO · SSO · GTO · GSO</b></div>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="panel">
+      <div class="fig" id="orbitFig"><svg id="orbit" role="img" aria-label="Orbit explorer drawing"></svg></div>
+      <div class="body">
+        <div>
+          <h3 id="mTitle"></h3>
+          <p id="mText" style="margin-top:6px"></p>
+          <div class="range" id="altRow">
+            <label for="alt">Circular orbit altitude</label>
+            <input type="range" id="alt" min="200" max="36000" step="50" value="500">
+          </div>
+        </div>
+        <div class="nums">
+          <div>Altitude<b id="oAlt"></b></div>
+          <div>Orbital velocity<b id="oV"></b></div>
+          <div>Period<b id="oT"></b></div>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:10px">Explorer values are two-body circular-orbit figures (μ = 398,600 km³/s², Rₑ = 6,378 km), for orientation. ASTRA adds full gravity harmonics, atmosphere, winds and propulsion models.</p>
+
+    <div class="caps" id="caps"></div>
+  </div>
+</section>
+
+<section class="band" id="saras">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <div class="kick">SARAS · Simulator for AeRospace ApplicationS</div>
+        <h2>A 6-DOF test bed that grows with your flight software.</h2>
+      </div>
+      <p class="lede">SARAS models every force and moment on the vehicle in translation and rotation, runs subsystems standalone or integrated, and handles off-nominal cases, Monte Carlo campaigns, range-safety and visibility studies. Plug-and-play and real-time, it carries one model set from design to hardware qualification.</p>
+    </div>
+    <div class="loop" id="loop"></div>
+  </div>
+</section>
+
+<section class="band" id="services" style="background:var(--bg2)">
+  <div class="wrap">
+    <div class="kick">Services</div>
+    <h2>Engineering support across the mission lifecycle.</h2>
+    <div class="svc" id="svc"></div>
+  </div>
+</section>
+
+<section class="band people" id="people" style="background:var(--bg)">
+  <div class="wrap">
+    <div class="kick">People</div>
+    <h2>Led by mission engineers. Guided by ISRO veterans.</h2>
+    <article class="msgbox">
+      <div class="who">
+        <img class="av" src="img/ceo-ai.jpg" alt="Sheela DS" width="600" height="600">
+        <div><h3>Sheela DS</h3><div class="role">Co-Founder &amp; CEO</div></div>
+        <ul class="creds">
+          <li>35+ years of R&amp;D at ISRO</li>
+          <li>Former Group Director, Control, Guidance &amp; Design</li>
+          <li>Key role in the early Chandrayaan missions</li>
+          <li>Launch consultant to Agnikul Cosmos and Skyroot Aerospace</li>
+        </ul>
+      </div>
+      <div class="said">
+        <div class="kick">A message from our CEO</div>
+        <blockquote>
+          <p class="big">A mission flies on the ground long before it leaves it. That is the one lesson thirty-five years of guidance work taught me — and it is the promise Spacelabs is built on.</p>
+          <p>At ISRO I worked on the part of a rocket no one sees: the guidance that decides, moment by moment, where it goes. As Group Director for Control, Guidance and Design, and on the early Chandrayaan missions, I learned that every number in a trajectory carries a mission, a payload and a team's years of work.</p>
+          <p>I retired in 2019 expecting a quiet life. Then India's private launch companies began asking the questions we had spent our careers answering. Working alongside Agnikul Cosmos and Skyroot Aerospace on their launches showed me how much that experience could do beyond ISRO — and Spacelabs was the result.</p>
+          <p>Today ASTRA and SARAS put ISRO-grade mission analysis in the hands of every launcher, satellite and defence programme that needs it. We are bootstrapped, led by an all-women founding team, and powered by a new generation of engineers who learn beside veterans. We hold ourselves to one standard: get the trajectory right before anything leaves the pad.</p>
+          <p>Bring us your mission. We will treat it as if it were our own.</p>
+        </blockquote>
+        <div class="sign">Sheela DS<span>Co-Founder &amp; CEO, Spacelabs</span></div>
+      </div>
+    </article>
+
+    <article class="msgbox co">
+      <div class="who">
+        <img class="grp" src="img/founders-ai.jpg" alt="Spacelabs founders Sheela DS, Deepa E and R Swarnalatha" width="720" height="648">
+        <div><h3>Deepa E &amp; R Swarnalatha</h3><div class="role">Co-Founders</div></div>
+      </div>
+      <div class="said">
+        <div class="kick">From our co-founders</div>
+        <blockquote>
+          <p class="mid">We started Spacelabs as three women who believed deep technology shouldn't wait for anyone's permission.</p>
+          <p>We put in our own money, chose to grow on revenue rather than debt, and built a company around the engineers who do the work. Our part is to make Spacelabs as dependable as its software — commitments honoured, deliveries on time, and a team that stays and grows. India's aerospace sector is opening up to private enterprise, and we are proud to be women entrepreneurs helping to shape what it becomes.</p>
+        </blockquote>
+        <div class="sign">Deepa E &amp; R Swarnalatha<span>Co-Founders, Spacelabs</span></div>
+      </div>
+    </article>
+
+    <h3 style="margin-top:64px;font-size:24px">Mentors</h3>
+    <div class="mentors" id="mentors"></div>
+
+    <figure class="teamshot photo">
+      <img src="img/team.jpg" alt="The Spacelabs team gathered in the Thiruvananthapuram lab" width="1600" height="900" loading="lazy">
+      <figcaption><span>The Spacelabs team at our Thiruvananthapuram lab.</span><span>Optimize, simulate &amp; succeed.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" style="background:var(--bg2)">
+  <div class="wrap">
+    <div class="kick">In the news</div>
+    <h2>Noticed beyond the lab.</h2>
+    <div class="news">
+      <article class="card"><div class="src">Times of India</div><h3>Space startup launches ASTRA trajectory optimizer</h3><p>Coverage of Spacelabs bringing its trajectory optimization engine to market.</p></article>
+      <a class="card" href="https://keralatechnology.com/blog/all-women-team-ready-for-lift-off" rel="noopener"><div class="src">Kerala Technology</div><h3>All women team ready for lift-off</h3><p>How Sheela DS left retirement to co-found Spacelabs with an all-women founding team.</p></a>
+      <a class="card" href="https://www.linkedin.com/company/thespacelabs/" rel="noopener"><div class="src">LinkedIn</div><h3>Follow our work</h3><p>Programme updates, hiring and events from the team. linkedin.com/company/thespacelabs</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="contact">
+  <div class="wrap contact">
+    <div>
+      <div class="kick">Contact</div>
+      <h2>Bring us your mission.</h2>
+      <p class="lede" style="margin-top:18px">Trajectory studies, simulation campaigns, NGC development or a full SARAS test bed — tell us what you're flying and we'll come back with an approach.</p>
+      <div class="info">
+        <div><b>Email</b><a href="mailto:connect@thespacelabs.com">connect@thespacelabs.com</a></div>
+        <div><b>Phone</b><a href="tel:+918590705557">+91 85907 05557</a> · <a href="tel:+919446594738">+91 94465 94738</a></div>
+        <div><b>Lab</b>Smarana Towers, TC-97/4215, Thamburan Mukku, Karimanal PO, Thiruvananthapuram 695 583, India<br><a href="https://maps.app.goo.gl/4bKL4NLDp616dCvR8" rel="noopener">Open in Google Maps</a></div>
+      </div>
+    </div>
+    <form id="form" novalidate>
+      <div class="row2">
+        <label>Full name<input id="fName" required autocomplete="name"></label>
+        <label>Organisation<input id="fOrg" autocomplete="organization"></label>
+      </div>
+      <div class="row2">
+        <label>Email<input id="fMail" type="email" required autocomplete="email"></label>
+        <label>Phone<input id="fPhone" type="tel" autocomplete="tel"></label>
+      </div>
+      <label>Area of interest
+        <select id="fTopic"><option>ASTRA trajectory optimization</option><option>SARAS 6-DOF simulation / HILS</option><option>Mission design</option><option>NGC / ADC system development</option><option>Flight software</option><option>Other</option></select>
+      </label>
+      <label>Message<textarea id="fMsg" required></textarea></label>
+      <button class="btn" type="submit" style="justify-self:start">Send message</button>
+      <p class="ok" id="ok" role="status"></p>
+      <p class="note">Your email app opens with the message ready to send to connect@thespacelabs.com.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <img class="flogo" src="img/logo.png" alt="Spacelabs" width="757" height="114" loading="lazy">
+    <span>© 2026 Spacelabs Analytics &amp; Dynamics Pvt Ltd</span>
+    <a href="#astra">ASTRA</a><a href="#saras">SARAS</a><a href="#services">Services</a>
+    <a href="https://www.linkedin.com/company/thespacelabs/" rel="noopener">LinkedIn</a>
+    <span style="margin-left:auto">Thiruvananthapuram, India</span>
+  </div>
+</footer>
+
+<div class="ask">
+  <div class="chat" id="chat" role="dialog" aria-label="Ask Spacelabs">
+    <header>Ask Spacelabs <button id="chatX" aria-label="Close">×</button></header>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form id="chatF"><input id="chatIn" placeholder="Ask about ASTRA, SARAS, services…" aria-label="Your question"><button class="btn" type="submit" style="padding:0 16px">Ask</button></form>
+  </div>
+  <button class="askbtn" id="askBtn" aria-expanded="false" aria-controls="chat"><i></i>Ask Spacelabs</button>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ico={
+ opt:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 34C10 30 14 14 36 6"/><path d="M4 34C12 26 20 22 36 18" opacity=".4"/><circle cx="36" cy="6" r="3" fill="currentColor"/></svg>',
+ sim:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 4v32M4 20h32M9 9l22 22"/><circle cx="20" cy="20" r="6"/></svg>',
+ loop:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 20a12 12 0 0 1 21-8M32 20a12 12 0 0 1-21 8"/><path d="M29 6v6h-6M11 34v-6h6"/></svg>',
+ ngc:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="14"/><path d="M20 6v6M20 28v6M6 20h6M28 20h6"/><path d="m16 24 8-8"/></svg>',
+ ai:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><rect x="10" y="10" width="20" height="20" rx="4"/><path d="M16 4v6M24 4v6M16 30v6M24 30v6M4 16h6M4 24h6M30 16h6M30 24h6"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>'
+};
+const offer=[
+ ['opt','Optimizers','Trajectory optimization with a spectrum of optimizers — gradient-based to global hybrid.'],
+ ['sim','High-fidelity simulation','Vehicle simulation at the highest granularity, from configuration design to flight-performance assessment.'],
+ ['loop','Closed-loop simulation','Run with mathematical models, real flight software, or flight hardware in the loop.'],
+ ['ngc','NGC & ADC systems','Navigation, guidance & control and attitude determination & control — the brain of the vehicle.'],
+ ['ai','AI/ML-enabled simulators','Software simulators that integrate external tools, data sources and hardware, with AI/ML built in.']
+];
+$('offer').innerHTML=offer.map(o=>`<div class="card">${ico[o[0]]}<h3>${o[1]}</h3><p>${o[2]}</p></div>`).join('');
+
+/* ---------- hero: optimizer converging ---------- */
+const cv=$('sky'),cx=cv.getContext('2d');let W,H,dpr,stars=[];
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+ stars=Array.from({length:Math.round(W*H/2600)},()=>[Math.random()*W,Math.random()*H*.85,Math.random()*1.2+.2,Math.random()]);}
+const roH=new ResizeObserver(size);roH.observe(cv);size();
+const N=7,offs=Array.from({length:N},(_,i)=>(i-(N-1)/2)/((N-1)/2));
+let t0=performance.now();
+function geo(){const R=Math.max(W*1.15,900),ex=W*(W<700?.25:.52),ey=H+R-H*.2;return{R,ex,ey};}
+function path(k,u,g){ /* launch point on limb -> orbit insertion, k = steering error */
+ const a0=-Math.PI/2+.02,a1=-Math.PI/2+.5,orb=g.R+H*.36;
+ const ang=a0+(a1-a0)*u, lift=Math.sin(Math.min(u*1.15,1)*Math.PI/2);
+ const r=g.R+(orb-g.R)*lift*(1+k*.55*Math.sin(u*Math.PI))+k*H*.12*u*u;
+ return[g.ex+r*Math.cos(ang),g.ey+r*Math.sin(ang),r-g.R];}
+function frame(now){
+ const g=geo(),T=((now-t0)/1000)%14,conv=Math.min(T/7,1),ease=1-Math.pow(1-conv,3),fly=Math.max(0,Math.min((T-7)/5.5,1));
+ cx.clearRect(0,0,W,H);
+ const sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#05080f');sky.addColorStop(1,'#0b1530');cx.fillStyle=sky;cx.fillRect(0,0,W,H);
+ for(const s of stars){cx.globalAlpha=.35+.5*Math.abs(Math.sin(now/1500+s[3]*9));cx.fillStyle='#fff';cx.fillRect(s[0],s[1],s[2],s[2]);}
+ cx.globalAlpha=1;
+ /* atmosphere + earth */
+ const atm=cx.createRadialGradient(g.ex,g.ey,g.R*.98,g.ex,g.ey,g.R*1.06);atm.addColorStop(0,'rgba(111,168,255,.55)');atm.addColorStop(.35,'rgba(70,120,230,.18)');atm.addColorStop(1,'rgba(70,120,230,0)');
+ cx.fillStyle=atm;cx.beginPath();cx.arc(g.ex,g.ey,g.R*1.06,0,7);cx.fill();
+ const eg=cx.createRadialGradient(g.ex,g.ey-g.R*.9,g.R*.1,g.ex,g.ey,g.R);eg.addColorStop(0,'#16306a');eg.addColorStop(1,'#060b1a');
+ cx.fillStyle=eg;cx.beginPath();cx.arc(g.ex,g.ey,g.R,0,7);cx.fill();
+ cx.strokeStyle='rgba(160,200,255,.7)';cx.lineWidth=1.2;cx.beginPath();cx.arc(g.ex,g.ey,g.R,Math.PI*1.1,Math.PI*1.9);cx.stroke();
+ /* target orbit */
+ cx.setLineDash([3,7]);cx.strokeStyle='rgba(255,255,255,.22)';cx.beginPath();cx.arc(g.ex,g.ey,g.R+H*.36,Math.PI*1.15,Math.PI*1.85);cx.stroke();cx.setLineDash([]);
+ /* candidates */
+ const spread=1-ease;
+ offs.forEach((o,i)=>{const k=o*spread;cx.strokeStyle=i===(N-1)/2?'rgba(214,27,160,.0)':`rgba(111,168,255,${.12+.3*spread})`;cx.lineWidth=1;cx.beginPath();
+  for(let u=0;u<=1.001;u+=.02){const p=path(k,u,g);u?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);}cx.stroke();});
+ /* optimal */
+ cx.strokeStyle='#d61ba0';cx.lineWidth=2.2;cx.shadowColor='#d61ba0';cx.shadowBlur=12;cx.beginPath();
+ const end=Math.max(fly,conv<1?1:fly);
+ for(let u=0;u<=1.001;u+=.01){const p=path(0,u,g);u?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);}
+ cx.globalAlpha=.35+.65*ease;cx.stroke();cx.globalAlpha=1;cx.shadowBlur=0;
+ /* vehicle */
+ const p=path(0,fly,g);cx.fillStyle='#fff';cx.beginPath();cx.arc(p[0],p[1],3.5,0,7);cx.fill();
+ cx.strokeStyle='rgba(255,255,255,.35)';cx.beginPath();cx.arc(p[0],p[1],9+4*Math.sin(now/200),0,7);cx.stroke();
+ /* readout */
+ $('rIt').textContent=Math.round(ease*48);
+ $('rJ').textContent=(1-.962*ease).toFixed(3);
+ $('rAlt').textContent=Math.round(500*Math.sin(Math.min(fly*1.15,1)*Math.PI/2))+' km';
+ $('rV').textContent=(7.61*Math.pow(fly,.8)).toFixed(2)+' km/s';
+ if(!reduce)requestAnimationFrame(frame);
+}
+if(reduce){t0=performance.now()-13000;}
+requestAnimationFrame(frame);
+
+/* ---------- ASTRA explorer ---------- */
+const MU=398600.4418,RE=6378.137;
+const missions=[
+ {id:'launch',n:'Launcher',t:'Optimal ascent for orbital and sub-orbital launches: stage-wise steering, sequence optimization and payload maximisation against mission constraints.',alt:500,slider:1},
+ {id:'sat',n:'Satellites',t:'Deployments to LEO, SSO, GTO and GSO with targeting, orbit transfer, de-orbiting and constellation management.',alt:700,slider:1},
+ {id:'swarm',n:'Constellations',t:'Coordinated trajectories for swarms and constellations, with collision and conjunction analysis and proximity operations.',alt:550,slider:1},
+ {id:'reentry',n:'Re-entry',t:'High-speed atmospheric re-entry dynamics with re-entry safety and risk analysis, and structural load analysis.',alt:120,slider:0},
+ {id:'missile',n:'Missiles',t:'Simulation of tactical and strategic missile trajectories, range-safety and Monte Carlo dispersion analysis.',alt:0,slider:0},
+ {id:'lunar',n:'Lunar & deep space',t:'Lunar transfers, interplanetary fly-bys and orbit insertion with multi-body dynamics and custom reference frames.',alt:384400,slider:0},
+ {id:'human',n:'Human spaceflight',t:'Manned-mission planning: rendezvous, docking and return phases.',alt:400,slider:1}
+];
+let cur=missions[0];
+$('tabs').innerHTML=missions.map((m,i)=>`<button role="tab" id="tab-${m.id}" aria-selected="${i===0}" data-i="${i}">${m.n}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=missions[+b.dataset.i];
+ for(const x of $('tabs').children)x.setAttribute('aria-selected',x===b);if(cur.slider)$('alt').value=cur.alt;render();});
+$('alt').addEventListener('input',()=>{cur.alt=+$('alt').value;render();});
+const fmt=n=>n.toLocaleString('en-IN');
+function render(){
+ $('mTitle').textContent=cur.n;$('mText').textContent=cur.t;$('altRow').style.display=cur.slider?'flex':'none';
+ const h=cur.slider?+$('alt').value:cur.alt;
+ if(cur.id==='missile'){$('oAlt').textContent='Ballistic';$('oV').textContent='—';$('oT').textContent='—';}
+ else if(cur.id==='reentry'){$('oAlt').textContent='120 km';$('oV').textContent='≈7.8 km/s';$('oT').textContent='Entry interface';}
+ else if(cur.id==='lunar'){$('oAlt').textContent='384,400 km';$('oV').textContent='≈1.02 km/s';$('oT').textContent='≈27.3 days';}
+ else{const r=RE+h,v=Math.sqrt(MU/r),T=2*Math.PI*Math.sqrt(r**3/MU)/60;
+  $('oAlt').textContent=fmt(h)+' km';$('oV').textContent=v.toFixed(2)+' km/s';
+  $('oT').textContent=T<120?T.toFixed(1)+' min':(T/60).toFixed(2)+' h';}
+ drawOrbit(h);
+}
+const os=$('orbit');
+function drawOrbit(h){
+ const w=os.clientWidth,H2=os.clientHeight,c=[w/2,H2/2],maxR=Math.min(w,H2)*.44;
+ const scale=r=>Math.min(maxR,maxR*.32+maxR*.68*Math.log10(1+r/RE*4)/Math.log10(1+42164/RE*4));
+ const er=maxR*.32;let s=`<defs><radialGradient id="eG" cx="40%" cy="35%"><stop offset="0" stop-color="#2a56b0"/><stop offset="1" stop-color="#0a1736"/></radialGradient></defs>`;
+ for(const [a,l] of [[2000,'LEO'],[20200,'MEO'],[35786,'GEO']])s+=`<circle cx="${c[0]}" cy="${c[1]}" r="${scale(RE+a)}" fill="none" stroke="#1d2742" stroke-dasharray="2 6"/>${w>520?`<text x="${c[0]+scale(RE+a)*.71+6}" y="${c[1]-scale(RE+a)*.71}" fill="#6b7694" font-size="13" font-family="IBM Plex Mono">${l}</text>`:''}`;
+ s+=`<circle cx="${c[0]}" cy="${c[1]}" r="${er+5}" fill="rgba(111,168,255,.12)"/><circle cx="${c[0]}" cy="${c[1]}" r="${er}" fill="url(#eG)"/>`;
+ if(cur.id==='missile'){s+=`<path d="M${c[0]-er*.6} ${c[1]-er*.8} Q ${c[0]} ${c[1]-er*1.9} ${c[0]+er*.6} ${c[1]-er*.8}" fill="none" stroke="#d61ba0" stroke-width="2.4"/>`;}
+ else if(cur.id==='reentry'){s+=`<path d="M${c[0]-er*1.7} ${c[1]-er*1.2} Q ${c[0]-er*.4} ${c[1]-er*1.25} ${c[0]+er*.35} ${c[1]-er*.93}" fill="none" stroke="#d61ba0" stroke-width="2.4"/><circle cx="${c[0]+er*.35}" cy="${c[1]-er*.93}" r="4" fill="#fff"/>`;}
+ else if(cur.id==='lunar'){s+=`<path d="M${c[0]+er*1.05} ${c[1]} C ${c[0]+maxR*.6} ${c[1]-maxR*1.1}, ${c[0]+maxR*1.3} ${c[1]-maxR*.3}, ${c[0]+maxR*.96} ${c[1]-maxR*.05}" fill="none" stroke="#d61ba0" stroke-width="2.4"/><circle cx="${c[0]+maxR}" cy="${c[1]}" r="9" fill="#9aa5c0"/>`;}
+ else{const r=scale(RE+h);s+=`<circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="none" stroke="#d61ba0" stroke-width="2.4"/><circle r="5" fill="#fff"><animateMotion dur="${reduce?'0s':'6s'}" repeatCount="indefinite" path="M${c[0]+r} ${c[1]} a${r} ${r} 0 1 0 ${-2*r} 0 a${r} ${r} 0 1 0 ${2*r} 0"/></circle>`;
+  if(cur.id==='swarm')for(let i=1;i<6;i++){const a=i*1.05;s+=`<circle cx="${c[0]+r*Math.cos(a)}" cy="${c[1]+r*Math.sin(a)}" r="3.5" fill="#6fa8ff"/>`;}}
+ os.innerHTML=s;
+}
+const roO=new ResizeObserver(()=>render());roO.observe($('orbitFig'));
+
+const caps=[
+ ['Mission analysis',['Visibility analysis','Range-safety analysis','Short- and long-term orbit propagation','Monte Carlo probabilistic assessment','Collision & conjunction analysis','Re-entry safety & risk']],
+ ['Optimization',['Gradient-based parameter & control optimization','Global hybrid optimization','Mission objective functions & constraints','Stage-wise steering & sequence optimization']],
+ ['Model libraries',['Gravity: J2, spherical & tesseral harmonics','Earth (WGS84), Moon, Mars','Atmosphere: NRLMSISE-00, JB2006, EMCD, custom','Winds, propulsion, aerodynamics','Frames J2000 · ECEF · TOD · MOD; TT, TAI, UTC, GPS time']],
+ ['Workflow',['JSON input or auto-generated UI','Saved missions with state persistence','Event-driven sequence management','Auto-populated dependent parameters','CSV import & export']]
+];
+$('caps').innerHTML=caps.map(c=>`<div><h3>${c[0]}</h3><ul>${c[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+$('loop').innerHTML=[
+ ['MILS','Model in the loop','Formulate and verify the design with NGC and AOCS models plus sensor and actuator maths models.',33],
+ ['OILS','Onboard in the loop','Validate flight software running on the target processor, with sensor and actuator models over Ethernet.',66],
+ ['HILS','Hardware in the loop','Qualify the full NGC/AOCS system: flight software on the target processor, real sensors and actuators in the loop.',100]
+].map(l=>`<div><span class="tag">${l[0]}</span><h3>${l[1]}</h3><p>${l[2]}</p><div class="lvl" aria-hidden="true"><i style="width:${l[3]}%"></i></div></div>`).join('');
+
+$('svc').innerHTML=[
+ ['Mission design','Vehicle configuration design, trajectory design and mission planning for launchers, satellites, re-entry vehicles, missiles and projectiles.'],
+ ['System development','Navigation, guidance & control and attitude determination & control systems, from algorithm to integrated subsystem.'],
+ ['Mathematical model development','Dynamics, environment, sensor and actuator models built for simulation, analysis and test-bed integration.'],
+ ['Flight software development','Onboard software for NGC and AOCS, verified through model-, processor- and hardware-in-the-loop simulation.'],
+ ['Simulation','Software-based and real-time simulation campaigns, including Monte Carlo, off-nominal and range-safety studies.']
+].map((s,i)=>`<details${i?'':' open'}><summary>${s[0]}</summary><p>${s[1]}</p></details>`).join('');
+
+$('mentors').innerHTML=[
+ ['m-dhekane','Dhekane MV','Former Director, ISRO Inertial Systems Unit','35+ years in launch-vehicle guidance, mission design and onboard software; led the student satellite programme as a professor at IIST.'],
+ ['m-shukkoor','Abdul Shukkoor A','Former Deputy Director, ISRO Inertial Systems Unit','35+ years in navigation systems, flight software and simulation; helped design a navigation course at DIAT, Pune.'],
+ ['m-das','Dr. Dipankar Das','Former Division Head, ISRO Aerodynamics','35+ years in launch-vehicle aerothermal design, aeroacoustics and flutter analysis.'],
+ ['m-sabu','Sabu T','Former Division Head, ISRO Inertial Systems Unit','35+ years in ground test systems, instrumentation, firmware and reaction-wheel electronics.']
+].map(m=>`<div class="mentor"><img src="img/${m[0]}.jpg" alt="${m[1]}" width="64" height="64" loading="lazy"><div><h3>${m[1]}</h3><div class="role">${m[2]}</div><p>${m[3]}</p></div></div>`).join('');
+
+/* contact form */
+$('form').addEventListener('submit',e=>{e.preventDefault();
+ const n=$('fName').value.trim(),m=$('fMail').value.trim(),msg=$('fMsg').value.trim(),ok=$('ok');ok.style.display='block';
+ if(!n||!/^\S+@\S+\.\S+$/.test(m)||!msg){ok.textContent='Please add your name, a valid email and a message.';return;}
+ const body=`${msg}\n\n— ${n}${$('fOrg').value?', '+$('fOrg').value:''}\n${m} ${$('fPhone').value}`;
+ location.href=`mailto:connect@thespacelabs.com?subject=${encodeURIComponent('Enquiry: '+$('fTopic').value)}&body=${encodeURIComponent(body)}`;
+ ok.textContent='Your email app should open with the message ready. If it doesn’t, write to connect@thespacelabs.com.';});
+
+/* nav menu */
+$('menu').addEventListener('click',()=>{const o=$('links').classList.toggle('open');$('menu').setAttribute('aria-expanded',o);});
+$('links').addEventListener('click',e=>{if(e.target.tagName==='A'){$('links').classList.remove('open');$('menu').setAttribute('aria-expanded','false');}});
+
+/* ---------- Ask Spacelabs assistant (answers from this site's content) ---------- */
+const kb=[
+ [/astra|trajector|optimi/,'ASTRA is our AeroSpace TRAjectory optimizer: a trajectory optimizer plus 3-DOF simulator for launchers, satellites, constellations, re-entry, missiles, lunar and human missions. It uses gradient-based and global hybrid optimizers with full gravity, atmosphere and propulsion models.','#astra'],
+ [/saras|6.?dof|hils|oils|mils|test ?bed|hardware/,'SARAS is our 6-DOF simulation test bed. It runs in MILS, OILS and HILS modes — from pure models, to flight software on the target processor, to real sensors and actuators in the loop.','#saras'],
+ [/servic|help|offer|ngc|guidance|navigation|flight software|model/,'We offer mission design, NGC/ADC system development, mathematical model development, flight software development and simulation campaigns.','#services'],
+ [/ceo|founder|sheela|deepa|swarna|who|team|lead|chandrayaan/,'Spacelabs is led by Co-Founder & CEO Sheela DS — 35+ years at ISRO, former Group Director for Control, Guidance & Design, with a key role in the early Chandrayaan missions. She co-founded the company with Deepa E and R Swarnalatha, an all-women founding team.','#people'],
+ [/mentor|isro/,'Our mentors are Dhekane MV, Abdul Shukkoor A, Dr. Dipankar Das and Sabu T — each with 35+ years at ISRO across guidance, navigation, aerodynamics and test systems.','#people'],
+ [/partner|client|skyroot|iit|l&t|mtar/,'We work with IIT Madras, IIT Jammu, L&T, MTAR, Skyroot, BSV and Cosmic-1.','#top'],
+ [/contact|email|phone|address|where|location|call|demo|price|cost|quote/,'Write to connect@thespacelabs.com or call +91 85907 05557 / +91 94465 94738. Our lab is at Smarana Towers, Karimanal, Thiruvananthapuram.','#contact'],
+ [/orbit|leo|geo|gto|sso|velocity|period/,'Try the orbit explorer in the ASTRA section — move the altitude slider to see circular-orbit velocity and period.','#astra']
+];
+const log=$('log');
+function say(t,me,link){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;
+ if(link){const a=document.createElement('a');a.href=link;a.textContent=' Show me →';a.style.color='#f08ad0';d.appendChild(a);}log.appendChild(d);log.scrollTop=log.scrollHeight;}
+function answer(q){say(q,1);const s=q.toLowerCase(),hit=kb.find(k=>k[0].test(s));
+ setTimeout(()=>hit?say(hit[1],0,hit[2]):say('I can help with ASTRA, SARAS, our services, team and contact details. For anything specific to your mission, our engineers will reply at connect@thespacelabs.com.',0,'#contact'),250);}
+$('chips').innerHTML=['What is ASTRA?','HILS testing','Who leads Spacelabs?','Contact'].map(c=>`<button type="button">${c}</button>`).join('');
+$('chips').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')answer(e.target.textContent);});
+$('chatF').addEventListener('submit',e=>{e.preventDefault();const v=$('chatIn').value.trim();if(v){answer(v);$('chatIn').value='';}});
+function toggle(o){$('chat').classList.toggle('open',o);$('askBtn').setAttribute('aria-expanded',o);if(o){if(!log.children.length)say('Hi — I can point you to the right part of Spacelabs. What are you working on?');$('chatIn').focus();}}
+$('askBtn').addEventListener('click',()=>toggle(!$('chat').classList.contains('open')));
+$('chatX').addEventListener('click',()=>toggle(false));
+log.addEventListener('click',e=>{if(e.target.tagName==='A')toggle(false);});
+}
+</script>
+</body>
+</html>
